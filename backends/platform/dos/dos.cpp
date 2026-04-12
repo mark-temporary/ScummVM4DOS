@@ -68,6 +68,14 @@ char compute_ascii(Common::KeyCode kc, byte flags) {
 		return kc - Common::KEYCODE_a + 'a';
 	}
 
+	// Row digits: unshifted → '0'–'9', shifted → standard US symbols
+	if (kc >= Common::KEYCODE_0 && kc <= Common::KEYCODE_9) {
+		if (!(flags & Common::KBD_SHIFT))
+			return '0' + (kc - Common::KEYCODE_0);
+		static const char shifted[] = ")!@#$%^&*(";
+		return shifted[kc - Common::KEYCODE_0];
+	}
+
 	return 0;
 }
 
@@ -326,7 +334,7 @@ bool OSystem_DOS::pollEvent(Common::Event &event) {
 			prev_key[i] = cur_key[i];
 			debug("Press %d->%d", i, cur_key[i]);
 			Common::KeyCode kc = AllegroToOSystemKeycode(i);
-			if (i == Common::KEYCODE_INVALID)
+			if (kc == Common::KEYCODE_INVALID)
 				continue;
 			event.type = cur_key[i] ? Common::EVENT_KEYDOWN : Common::EVENT_KEYUP;
 			event.kbd.keycode = kc;
