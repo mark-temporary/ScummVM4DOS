@@ -266,7 +266,7 @@ void OSystem_DOS::initBackend() {
 
 	_timerManager = new DefaultTimerManager();
 	_eventManager = new DefaultEventManager(this);
-	_savefileManager = new DefaultSaveFileManager();
+	_savefileManager = new DefaultSaveFileManager(Common::Path("."));
 	_graphicsManager = new DosGraphicsManager();
 	_mixerManager = new DosMixerManager();
 	_mixerManager->init();
@@ -371,6 +371,7 @@ void OSystem_DOS::getTimeAndDate(TimeDate &td, bool skipRecord) const {
 }
 
 void OSystem_DOS::quit() {
+	ConfMan.flushToDisk();
 	exit(0);
 }
 
