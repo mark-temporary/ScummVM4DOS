@@ -36,11 +36,12 @@
 #include "backends/saves/default/default-saves.h"
 #include "backends/timer/default/default-timer.h"
 #include "backends/events/default/default-events.h"
-#include "backends/mixer/null/null-mixer.h"
+#include "backends/mixer/dos/dos-mixer.h"
 #include "backends/graphics/dos/dos-graphics.h"
 #include "gui/debugger.h"
 
 #include "backends/fs/posix/posix-fs-factory.h"
+#include "common/config-manager.h"
 
 namespace {
 byte transform_kbd_flags(int flags) {
@@ -245,13 +246,27 @@ void OSystem_DOS::initBackend() {
 		exit(1);
 	}
 
+	// Initialise Allegro's sound subsystem.  DIGI_AUTODETECT probes for
+	// Sound Blaster / GUS / etc.  We use MIDI_NONE because ScummVM drives
+	// OPL/MIDI itself via the hardware OPL driver.
+	if (install_sound(DIGI_AUTODETECT, MIDI_NONE, nullptr) != 0) {
+		debug("Sound init failed (%s) – continuing without PCM audio", allegro_error);
+		printf("Sound init failed: %s\n", allegro_error);
+		// Non-fatal: OPL output will still work; only PCM/digitised audio
+		// will be silent.
+	}
+
 	_timerManager = new DefaultTimerManager();
 	_eventManager = new DefaultEventManager(this);
 	_savefileManager = new DefaultSaveFileManager();
 	_graphicsManager = new DosGraphicsManager();
-	_mixerManager = new NullMixerManager();
-	// Setup and start mixer
+	_mixerManager = new DosMixerManager();
 	_mixerManager->init();
+
+	// Tell ScummVM's OPL subsystem to prefer the real hardware driver.
+	// This is only effective when the binary is compiled with USE_DOS_OPL.
+	if (!ConfMan.hasKey("opl_driver"))
+		ConfMan.set("opl_driver", "dos");
 
 	BaseBackend::initBackend();
 }
@@ -263,7 +278,7 @@ bool OSystem_DOS::pollEvent(Common::Event &event) {
 	static char prev_key[KEY_MAX + 1];
 	static char cur_key[KEY_MAX + 1];
 	((DefaultTimerManager *)getTimerManager())->checkTimers();
-	((NullMixerManager *)_mixerManager)->update(1);
+	((DosMixerManager *)_mixerManager)->update();
 	((DosGraphicsManager *)_graphicsManager)->moveCursor(mouse_x, mouse_y);
 
 	int cur_mouse_b = mouse_b;

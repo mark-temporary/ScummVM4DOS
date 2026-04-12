@@ -1,7 +1,9 @@
 MODULE := backends/platform/dos
 
 MODULE_OBJS := \
-	dos.o
+	dos.o \
+	dos-opl.o \
+	../../mixer/dos/dos-mixer.o
 
 # We don't use rules.mk but rather manually update OBJS and MODULE_DIRS.
 MODULE_OBJS := $(addprefix $(MODULE)/, $(MODULE_OBJS))

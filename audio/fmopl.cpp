@@ -24,6 +24,9 @@
 #ifdef USE_RETROWAVE
 #include "audio/rwopl3.h"
 #endif
+#ifdef USE_DOS_OPL
+#include "backends/platform/dos/dos-opl.h"
+#endif
 #include "audio/softsynth/opl/dosbox.h"
 #include "audio/softsynth/opl/mame.h"
 #include "audio/softsynth/opl/nuked.h"
@@ -54,6 +57,12 @@ namespace RetroWaveOPL3 {
 } // End of namespace RetroWaveOPL3
 #endif // ENABLE_RETROWAVE_OPL3
 
+#ifdef USE_DOS_OPL
+namespace DOS {
+	OPL *create(Config::OplType type);
+} // End of namespace DOS
+#endif // USE_DOS_OPL
+
 // Config implementation
 
 enum OplEmulator {
@@ -64,7 +73,8 @@ enum OplEmulator {
 	kNuked = 4,
 	kOPL2LPT = 5,
 	kOPL3LPT = 6,
-	kRWOPL3 = 7
+	kRWOPL3 = 7,
+	kDosOPL = 8
 };
 
 OPL::OPL() {
@@ -95,6 +105,9 @@ const Config::EmulatorDescription Config::_drivers[] = {
 #endif
 #ifdef USE_RETROWAVE
 	{"rwopl3", _s("RetroWave OPL3"), kRWOPL3, kFlagOpl2 | kFlagDualOpl2 | kFlagOpl3},
+#endif
+#ifdef USE_DOS_OPL
+	{ "dos", _s("DOS hardware OPL (AdLib/OPL3)"), kDosOPL, kFlagOpl2 | kFlagDualOpl2 | kFlagOpl3 },
 #endif
 	{ nullptr, nullptr, 0, 0 }
 };
@@ -236,6 +249,11 @@ OPL *Config::create(DriverId driver, OplType type) {
 #ifdef USE_RETROWAVE
 	case kRWOPL3:
 		return RetroWaveOPL3::create(type);
+#endif
+
+#ifdef USE_DOS_OPL
+	case kDosOPL:
+		return DOS::create(type);
 #endif
 
 	default:
