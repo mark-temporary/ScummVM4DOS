@@ -234,11 +234,17 @@ void DosGraphicsManager::copyRectToScreen(const void *buf, int pitch, int x, int
 }
 
 Graphics::Surface *DosGraphicsManager::lockScreen() {
-	debug(__FILE__ ":%d", __LINE__);
 	return &_surface;
 }
 
-void DosGraphicsManager::unlockScreen() { debug(__FILE__ ":%d", __LINE__); }
+void DosGraphicsManager::unlockScreen() {
+	// Flush the entire backing surface to the hardware screen.
+	// This is needed by any caller that modifies _surface directly
+	// (e.g. ScummEngine::moveScreen → Graphics::Surface::move) and
+	// expects the result to appear on-screen without going through
+	// copyRectToScreen.
+	redrawRect(0, 0, _surface.w, _surface.h);
+}
 void DosGraphicsManager::fillScreen(uint32 col) {
 	if (!_overlayVisible)
 		clearScreen(col);
