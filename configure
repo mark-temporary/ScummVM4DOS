@@ -3959,7 +3959,8 @@ if test -n "$_host"; then
 			    echo "Please specify Allegro path"
 			    exit 1
 			fi
-			append_var CXXFLAGS "-I$_allegropath/include"
+			append_var CXXFLAGS "-I$_allegropath/include -march=i386"
+			append_var CFLAGS "-march=i386"
 			append_var LDFLAGS  "-L$_allegropath/lib/djgpp"
 			append_var LIBS  "-lalleg"
 			;;
